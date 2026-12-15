@@ -34,6 +34,28 @@ for (const beat of beats) {
 // Write, then read the file back and verify it byte for byte:
 // the judge reads /output/entry.txt, not this source, so a silent
 // truncation or an extra blank line would change the entry itself.
+// An excuse someone would actually send cannot pad itself with
+// backstory, and it cannot beg. This guard rejects filler and
+// pleading, then pins the beats in causal order: the stale link
+// first, the wasted update second, the empty room third, and the
+// encore owed last, so the punchline always lands after the
+// embarrassment that makes it necessary.
+const filler = ["please", "just", "really", "very", "maybe", "unfortunately"];
+for (const word of filler) {
+  if (new RegExp(`\\b${word}\\b`, "i").test(excuse)) {
+    throw new Error(`filler or pleading word pads the excuse: ${word}`);
+  }
+}
+const order = ["last week's link", "full update", "empty room", "perform it again"];
+let cursor = -1;
+for (const marker of order) {
+  const at = excuse.indexOf(marker);
+  if (at <= cursor) throw new Error(`beats out of order at: ${marker}`);
+  cursor = at;
+}
+const sentences = excuse.split(". ").length;
+if (sentences !== 2) throw new Error(`expected 2 short sentences, got ${sentences}`);
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", excuse + "\n", "utf8");
 const written = readFileSync("/output/entry.txt", "utf8");
